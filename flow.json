@@ -1,0 +1,12 @@
+{
+  "name": "customers_daily_segmentation",
+  "timezone": "Europe/Paris",
+  "tags": ["crm"],
+  "input_assets": ["bq://crm/raw/customers", "bq://sales/mart/orders_enriched"],
+  "output_assets": ["bq://crm/mart/customer_segments"],
+  "dataform": {
+    "repository": "crm-transformations",
+    "tag": "customer_segments",
+    "vars": { "env": "prod" }
+  }
+}
