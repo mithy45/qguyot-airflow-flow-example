@@ -8,9 +8,9 @@ into the DAG. One repo = one flow = one DAG.
 import json
 from pathlib import Path
 
-from dagbuilders import DataformBuilder, DataformConfig
+from dagbuilders import IngestionBuilder, IngestionConfig
 
 _raw = json.loads((Path(__file__).resolve().parent.parent / "flow.json").read_text())
 
 # Airflow discovers this module-level `dag`.
-dag = DataformBuilder(DataformConfig.from_dict(_raw)).build()
+dag = IngestionBuilder(IngestionConfig.from_dict(_raw)).build()

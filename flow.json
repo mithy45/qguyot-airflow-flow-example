@@ -1,14 +1,16 @@
 {
-  "name": "customers_daily_segmentation",
+  "name": "events_daily_ingest",
+  "schedule": "0 4 * * *",
   "timezone": "Europe/Paris",
-  "tags": ["crm"],
-  "input_assets": ["bq://crm/raw/customers", "bq://sales/mart/orders_enriched"],
-  "output_assets": ["bq://crm/mart/customer_segments"],
-  "dataform": {
+  "tags": ["analytics"],
+  "output_assets": ["bq://analytics/raw/events"],
+  "ingestion": {
     "project": "data-platform-prod",
-    "region": "europe-west1",
-    "repository": "crm-transformations",
-    "tag": "customer_segments",
-    "vars": { "env": "prod" }
+    "dataset": "analytics_raw",
+    "table": "events",
+    "source_bucket": "data-platform-landing",
+    "source_objects": ["analytics/events/*.json"],
+    "source_format": "NEWLINE_DELIMITED_JSON",
+    "enable_check": true
   }
 }
