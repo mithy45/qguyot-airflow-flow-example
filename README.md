@@ -37,13 +37,27 @@ for every flow.
 
 ## How it ships (Cloud Composer)
 
-The CI/CD syncs this repo to the Composer bucket on **GCS**. Composer picks the DAG
-up automatically — the shared `dagbuilders` library is synced to the same
-environment, so the flow repo carries no orchestration code of its own.
+- This repo's **`dags/`** goes to the environment's `dags/` folder.
+- The shared **library** lives in the environment's **`plugins/`** folder (`plugins/dagbuilders/`),
+  so `from dagbuilders import ...` resolves.
+
+| | DAG files | Library |
+|---|---|---|
+| **Local (`composer-dev`)** | `<env>/dags/` | `<env>/plugins/dagbuilders/` |
+| **GCP Composer** | `gs://<composer-bucket>/dags/` | `gs://<composer-bucket>/plugins/dagbuilders/` |
+
+On GCP the sync is usually done by CI/CD; the flow repo carries no orchestration code of its own.
+
+**Gotcha:** the DAG file must contain the word **"airflow"** — Airflow's `safe_mode` only
+parses files in `dags/` that contain both `"airflow"` and `"dag"`. A file that just imports
+the library and calls `.build()` can contain neither, and Airflow skips it with no error.
+A one-line comment (`# Airflow DAG`, already in `dags/customers_segmentation.py`) is enough.
 
 Note the `input_assets`: this flow is scheduled, data-aware, on
 `bq://sales/mart/orders_enriched` — the **output** of the `orders_daily_enrichment`
 flow in the library's example. One flow's output Asset triggers the next flow
 automatically.
+
+> Verified on a real Airflow 3 (Composer 3) environment.
 
 > Example configuration + DAG code, written from scratch to illustrate the approach.
